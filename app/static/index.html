@@ -296,7 +296,7 @@
         return;
       }
 
-      event.currentTarget.reset();
+      document.querySelector("#requestForm").reset();
       notice.textContent = "요청이 등록됐습니다.";
       await loadRequests();
       await loadStats();
