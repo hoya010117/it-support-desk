@@ -29,6 +29,10 @@ class RequestCreate(BaseModel):
 class RequestStatusUpdate(BaseModel):
     status: Literal["접수", "처리 중", "완료"]
 
+class AssetCreate(BaseModel):
+    pc_name: str = Field(min_length=1, max_length=100)
+    assigned_to: str = Field(min_length=1, max_length=100)
+    operating_system: str = Field(min_length=1, max_length=100)
 
 @app.get("/")
 def home():
@@ -123,5 +127,39 @@ def update_request_status(request_id: int, request: RequestStatusUpdate):
             (request_id,),
         ).fetchone()
         return dict(updated)
+    finally:
+        connection.close()
+@app.post("/assets", status_code=201)
+def create_asset(asset: AssetCreate):
+    connection = connect_db()
+
+    try:
+        cursor = connection.execute(
+            """
+            INSERT INTO assets (pc_name, assigned_to, operating_system)
+            VALUES (?, ?, ?)
+            """,
+            (asset.pc_name, asset.assigned_to, asset.operating_system),
+        )
+        connection.commit()
+
+        row = connection.execute(
+            "SELECT * FROM assets WHERE id = ?",
+            (cursor.lastrowid,),
+        ).fetchone()
+        return dict(row)
+    finally:
+        connection.close()
+
+@app.get("/assets")
+def list_assets():
+    connection = connect_db()
+
+    try:
+        rows = connection.execute(
+            "SELECT * FROM assets ORDER BY id DESC"
+        ).fetchall()
+
+        return [dict(row) for row in rows]
     finally:
         connection.close()
