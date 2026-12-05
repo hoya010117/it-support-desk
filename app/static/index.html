@@ -170,6 +170,22 @@
         </div>
       </section>
     </div>
+    <section class="panel" style="margin-top: 20px;">
+      <h2>PC 자산 목록</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>PC 이름</th>
+              <th>사용 담당자</th>
+              <th>운영체제</th>
+            </tr>
+          </thead>
+          <tbody id="assetRows"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
   <script>
@@ -354,8 +370,40 @@
       }
     });
 
+ async function loadAssets() {
+      const assetRows = document.querySelector("#assetRows");
+
+      try {
+        const response = await fetch("/assets");
+
+        if (!response.ok) {
+          throw new Error("PC 조회 실패");
+        }
+
+        const assets = await response.json();
+
+        assetRows.innerHTML = assets.map((asset) => `
+          <tr>
+            <td>${escapeHTML(asset.id)}</td>
+            <td>${escapeHTML(asset.pc_name)}</td>
+            <td>${escapeHTML(asset.assigned_to)}</td>
+            <td>${escapeHTML(asset.operating_system)}</td>
+          </tr>
+        `).join("");
+
+        if (assets.length === 0) {
+          assetRows.innerHTML =
+            '<tr><td colspan="4">등록된 PC가 없습니다.</td></tr>';
+        }
+      } catch {
+        assetRows.innerHTML =
+          '<tr><td colspan="4">PC 목록을 불러오지 못했습니다.</td></tr>';
+      }
+    }
+
     loadRequests();
     loadStats();
+    loadAssets();
   </script>
 </body>
 </html>
